@@ -1,36 +1,118 @@
 # salute-client
 
-Клиент Салюта для облака SberHome, локального управления SBoom и передачи звука SberCast. Пользователи библиотеки — SberHome и SBoom.
+Асинхронный клиент Салюта для Python 3.11–3.14. Версия 0.2.0 доступна локально.
+Облако, локальная колонка и передача звука работают независимо. Для установки
+клиента не требуется Home Assistant.
 
-Управление колонкой доступно без облака. Речь может использовать открытый канал SBoom.
+| Группа wheel | Модуль | Что доступно |
+|---|---|---|
+| `home` | `salute_client.home` | Вход, обновление токенов, REST, DTO, дерево дома, кэш, сценарии и WebSocket |
+| `sboom` | `salute_client.sboom` | Сопряжение, локальные команды, события, общий канал |
+| `cast` | `salute_client.cast` | Сеанс SberCast, синхронизация времени, речь и отправка аудио |
+| `audio` | `salute_client.audio` | Загрузка и декодирование аудио через PyAV |
 
-Проект 1 из 7 в плане выделения библиотек. Пока подготовлены структура пакета
-`salute_client`, проверка установки и предложение OpenSpec. Реализация запланирована.
+Для речи через Cast достаточно `cast` и уже полученных данных подключения.
+Для самостоятельного запроса этих данных у облака добавьте `home`.
+Базовый пакет не устанавливает сторонних зависимостей.
 
-[Общий порядок работ](openspec/README.md) для семи проектов.
+## Установка и примеры
 
-## План работ
-
-- [Цель и границы](openspec/changes/extract-salute-client/proposal.md)
-- [Устройство библиотеки и переход](openspec/changes/extract-salute-client/design.md)
-- [Требования и сценарии](openspec/changes/extract-salute-client/specs/)
-- [Задачи и критерии завершения](openspec/changes/extract-salute-client/tasks.md)
-
-## Локальная проверка
-
-Для разработки используем Python 3.13 и uv. Нижняя граница Python 3.11
-запланирована для совместимости с потребителями. Для OpenSpec нужны Node.js
-и npm. Запускайте команды из корня проекта.
+Из каталога проекта выполните команды в отдельном виртуальном окружении.
 
 ```bash
-uv sync --locked --python 3.13
-uv run --locked pytest
-uv run --locked ruff check .
-uv run --locked ruff format --check .
-uv run --locked mypy
-./scripts/openspec.sh status --change extract-salute-client
-./scripts/openspec.sh validate --all --strict
+uv build
+python -m pip install 'dist/salute_client-0.2.0-py3-none-any.whl[home,sboom]'
+python examples/list_devices.py --demo
+python examples/ws_listen.py --demo
 ```
 
-Во время работы отмечайте в `tasks.md` только проверенные задачи. После
-переноса и проверки совместимости архивируйте изменение через OpenSpec.
+Демонстрации используют синтетические данные. Без `--demo` скрипты запросят
+токен Companion через скрытое приглашение. Для длительной работы с обновлением
+токенов используйте `SberClient.from_oauth_setup` или свой `AuthManager`.
+
+```python
+from salute_client.home import SberClient
+
+async def device_names(token: str) -> list[str]:
+    async with await SberClient.from_companion_token(token) as client:
+        return [d.display_name or "—" for d in await client.devices.list()]
+```
+
+Фабрики `SberClient` закрывают созданный ими HTTP-клиент. Переданный через
+`http=` пул остаётся у вызывающего кода. При прямом создании `HttpTransport`
+укажите `owns_http=False` для общего пула. Аргумент `ssl_provider` применяется
+только при создании нового пула. Отдельный `WebSocketClient` запускается
+внутри `async with ws` вызовом `await ws.run()`. Для остановки вызовите
+`await ws.stop()`. Один экземпляр обслуживает одно подключение с переподключениями.
+
+### Локальная колонка
+
+```python
+from salute_client.sboom import SberSpeakerClient
+
+async def state(host: str, client_id: str, saved_token: str):
+    async with SberSpeakerClient(
+        host, client_id=client_id, pin_access_token=saved_token
+    ) as speaker:
+        speaker.start_listening()
+        return await speaker.get_state()
+```
+
+При первом входе создайте клиент и вызовите `await speaker.pair_with_button()`
+до запуска чтения. Подтвердите запрос кнопкой на колонке. Сохраните возвращённый
+токен и `speaker.client_id` в защищённом хранилище приложения. Повторный запуск
+использует сохранённую пару значений. Не передавайте токен в аргументах CLI.
+
+SBoom остаётся единственным читателем физического WebSocket. Логический
+канал `speaker.open_raw_channel()` выделяется на одну операцию Cast.
+Потребитель проверяет сертификат устройства перед передачей данных. Закрытие
+канала освобождает его без разрыва родительского соединения. После отправки
+команды с неопределённым результатом не повторяйте её на другом канале.
+
+## Разработка
+
+```bash
+uv sync --locked --all-extras --python 3.13
+uv run --locked --all-extras pytest -q
+uv run --locked --all-extras ruff check src tests scripts examples
+uv run --locked --all-extras ruff format --check src tests scripts examples
+uv run --locked --all-extras mypy
+uv build
+python scripts/check_wheel.py dist/salute_client-0.2.0-py3-none-any.whl
+```
+
+Последняя команда создаёт 20 чистых окружений, проверяет базовый импорт,
+каждую группу отдельно и оба автономных примера. Нужен uv.
+
+## Поставка в HACS
+
+До публикации на PyPI в каждую интеграцию попадают нужные файлы из wheel
+и лицензии. У SberHome это `home`, `cast` и `audio`, у SBoom только `sboom`.
+Модули в `custom_components/<domain>/_salute_client/` генерируются, правки
+вносите в `src/salute_client/`. В манифестах HA остаются зависимости
+выбранных модулей. Для проверки запустите следующие команды из корня SDK.
+
+```bash
+wheel=dist/salute_client-0.2.0-py3-none-any.whl
+python scripts/sync_integrations.py "$wheel" --home ../ha-sberhome --sboom ../sboom_ha --check
+```
+
+Для обновления уберите `--check`. Лишние файлы скрипт показывает и оставляет
+для ручной проверки. Для обновления одного проекта передайте только его путь.
+
+Проверка обновления и отката использует Python с зависимостями обеих интеграций,
+включая HA и `zvuk-client`. Нужны локальные исходные репозитории и сохранённые
+коммиты до переноса. Тест использует временные каталоги и имитирует соединения.
+
+```bash
+python scripts/check_integrations.py --wheel "$wheel" \
+  --home ../ha-sberhome --sboom ../sboom_ha \
+  --previous-home 7498539 --previous-sboom f7f2eb4
+```
+
+Сравниваются дерево, обновление состояния одного устройства, URL подписки,
+число событий, команда громкости и срок жизни общего канала. Проверка
+не запускает HA на сервере и не воспроизводит звук дома.
+
+[Задачи и проверка на R2](openspec/changes/extract-salute-client/tasks.md) ·
+[Порядок выделения библиотек](openspec/README.md)
