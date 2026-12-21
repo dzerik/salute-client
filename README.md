@@ -1,6 +1,8 @@
 # salute-client
 
-Асинхронный клиент Салюта для Python 3.11–3.14. Версия 0.4.2 доступна локально.
+[![CI](https://github.com/dzerik/salute-client/actions/workflows/ci.yml/badge.svg)](https://github.com/dzerik/salute-client/actions/workflows/ci.yml) [![Аудит](https://github.com/dzerik/salute-client/actions/workflows/security.yml/badge.svg)](https://github.com/dzerik/salute-client/actions/workflows/security.yml)
+
+Асинхронный клиент Салюта для Python 3.11–3.14. Текущая версия исходного кода — 0.4.3.
 Облако, локальная колонка и передача звука работают независимо. Для установки
 клиента не требуется Home Assistant.
 
@@ -15,13 +17,27 @@
 Для самостоятельного запроса этих данных у облака добавьте `home`.
 Базовый пакет не устанавливает сторонних зависимостей.
 
+## Установка из исходников
+
+Проект сообщества, неофициальная реализация. Python 3.11 или новее.
+Выполните в пустом каталоге. В Windows активируйте окружение через `.venv\Scripts\Activate.ps1`.
+
+```bash
+git clone https://github.com/dzerik/salute-client.git
+cd salute-client
+python -m venv .venv
+. .venv/bin/activate
+python -m pip install '.[home,cast,audio,sboom]'
+python -c "import salute_client"
+```
+
 ## Установка и примеры
 
 Из каталога проекта выполните команды в отдельном виртуальном окружении.
 
 ```bash
 uv build
-python -m pip install 'dist/salute_client-0.4.2-py3-none-any.whl[home,sboom]'
+python -m pip install 'dist/salute_client-0.4.3-py3-none-any.whl[home,sboom]'
 python examples/list_devices.py --demo
 python examples/ws_listen.py --demo
 ```
@@ -32,6 +48,7 @@ python examples/ws_listen.py --demo
 
 ```python
 from salute_client.home import SberClient
+
 
 async def device_names(token: str) -> list[str]:
     async with await SberClient.from_companion_token(token) as client:
@@ -49,6 +66,7 @@ async def device_names(token: str) -> list[str]:
 
 ```python
 from salute_client.sboom import SberSpeakerClient
+
 
 async def state(host: str, client_id: str, saved_token: str):
     async with SberSpeakerClient(
@@ -79,6 +97,7 @@ SBoom остаётся единственным читателем физиче�
 
 ```python
 from salute_client.sboom import SpeakerHardware, parse_discovery
+
 
 async def read_speaker(host: str, port: int, props: dict[bytes, bytes]):
     device = parse_discovery(host, port, props)
@@ -113,6 +132,8 @@ async def read_speaker(host: str, port: int, props: dict[bytes, bytes]):
 Gateway либо `None`. Для отправки дробного значения используйте
 `AttributeValueDto.of_float("hvac_temp_set_float", 21.5)` только для устройств с этим ключом.
 
+HTTP-запросы авторизации, Gateway и аудио ожидают ответ без сжатия. Сжатые тела отклоняются до чтения. См. [политику безопасности](https://github.com/dzerik/salute-client/blob/main/SECURITY.md).
+
 ## Разработка
 
 ```bash
@@ -122,7 +143,7 @@ uv run --locked --all-extras ruff check src tests scripts examples
 uv run --locked --all-extras ruff format --check src tests scripts examples
 uv run --locked --all-extras mypy
 uv build
-python scripts/check_wheel.py dist/salute_client-0.4.2-py3-none-any.whl
+python scripts/check_wheel.py dist/salute_client-0.4.3-py3-none-any.whl
 ```
 
 Последняя команда создаёт 20 чистых окружений, проверяет базовый импорт,
@@ -156,7 +177,7 @@ SberHome, так и в пакете `audio/`. Для этого изменени
 в установленных интеграциях не требуется.
 
 ```bash
-python scripts/check_integrations.py --wheel dist/salute_client-0.4.2-py3-none-any.whl \
+python scripts/check_integrations.py --wheel dist/salute_client-0.4.3-py3-none-any.whl \
   --home ../ha-sberhome --sboom ../sboom_ha \
   --previous-home 7498539 --previous-sboom f7f2eb4
 ```
@@ -165,5 +186,9 @@ python scripts/check_integrations.py --wheel dist/salute_client-0.4.2-py3-none-a
 число событий, команда громкости и срок жизни общего канала. Проверка
 не запускает HA на сервере и не воспроизводит звук дома.
 
-[Задачи и проверка на R2](openspec/changes/extract-salute-client/tasks.md) ·
-[Порядок выделения библиотек](openspec/README.md)
+[Задачи и проверка на R2](https://github.com/dzerik/salute-client/blob/main/openspec/changes/extract-salute-client/tasks.md) ·
+[Порядок выделения библиотек](https://github.com/dzerik/salute-client/blob/main/openspec/README.md)
+
+## Сообщество и лицензия
+
+[Изменения](https://github.com/dzerik/salute-client/blob/main/CHANGELOG.md) · [Помощь](https://github.com/dzerik/salute-client/blob/main/SUPPORT.md) · [Участие](https://github.com/dzerik/salute-client/blob/main/CONTRIBUTING.md) · [Правила общения](https://github.com/dzerik/salute-client/blob/main/CODE_OF_CONDUCT.md) · [Безопасность](https://github.com/dzerik/salute-client/blob/main/SECURITY.md) · [MIT](https://github.com/dzerik/salute-client/blob/main/LICENSE) · [Правовые сведения](https://github.com/dzerik/salute-client/blob/main/LEGAL.md)

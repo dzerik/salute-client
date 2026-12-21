@@ -14,6 +14,7 @@ from typing import Any
 
 import httpx
 
+from ..._http import request as read_response
 from ...exceptions import ApiError, AuthError, NetworkError
 from ..const import COMPANION_BASE_URL, COMPANION_TOKEN_PATH, DEFAULT_USER_AGENT
 from .tokens import CompanionTokens
@@ -43,7 +44,7 @@ async def exchange_for_companion_token(
         "Accept": "application/json",
     }
     try:
-        resp = await http.get(endpoint, headers=headers)
+        resp = await read_response(http, "GET", endpoint, headers=headers)
     except httpx.ConnectError as err:
         raise NetworkError(f"Failed to reach {endpoint}: {err}") from err
     except httpx.TimeoutException as err:

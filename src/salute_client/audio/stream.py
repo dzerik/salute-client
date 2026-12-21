@@ -17,6 +17,7 @@ from urllib.parse import urlsplit
 
 import httpx
 
+from .._http import check_encoding
 from ..exceptions import SberError
 
 RATE = 48_000
@@ -297,6 +298,7 @@ class AudioStream:
                 # HTTPX creates plain URLs for redirect Requests. Wrap each
                 # request before send so every hop has a safe log display.
                 request.url = _AudioRequestURL(request.url)
+                request.headers["Accept-Encoding"] = "identity"
                 if redirects:
                     # next_request already applies HTTPX's origin checks and
                     # strips Authorization on cross-origin redirects. Do not
@@ -308,6 +310,7 @@ class AudioStream:
                     response = await self._http.send(request, stream=True, follow_redirects=False)
                 try:
                     if response.next_request is None:
+                        check_encoding(response)
                         response.raise_for_status()
                         async for chunk in response.aiter_bytes(CHUNK_BYTES):
                             await self._input.put(chunk)

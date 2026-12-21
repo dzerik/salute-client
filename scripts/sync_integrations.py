@@ -5,7 +5,7 @@ import json
 from pathlib import Path, PurePosixPath
 from zipfile import ZipFile
 
-PARTS = {"sberhome": {"home", "cast", "audio", "exceptions.py"}, "sboom_ha": {"sboom"}}
+PARTS = {"sberhome": {"home", "cast", "audio", "exceptions.py", "_http.py"}, "sboom_ha": {"sboom"}}
 
 
 def bundle(wheel: Path, domain: str) -> dict[Path, bytes]:
@@ -27,6 +27,9 @@ def bundle(wheel: Path, domain: str) -> dict[Path, bytes]:
                 and parts[-1] in {"LICENSE", "LICENSE.sboom"}
             ):
                 result[Path(parts[-1])] = archive.read(name)
+    # Wheels through 0.4.2 predate the shared HTTP helper.
+    if domain == "sberhome" and not any(b"._http import" in data for data in result.values()):
+        allowed.discard("_http.py")
     for part in allowed:
         required = Path(part, "__init__.py") if "." not in part else Path(part)
         if required not in result:

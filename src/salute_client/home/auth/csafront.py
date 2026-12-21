@@ -31,6 +31,7 @@ from urllib.parse import parse_qs, urlparse
 
 import httpx
 
+from ..._http import request as read_response
 from ...exceptions import ApiError, AuthError, InvalidGrant, NetworkError
 from ..const import (
     CSAFRONT_AUTHENTICATE_URL,
@@ -96,7 +97,7 @@ async def _post_otp(
     """Send an OTP operation without exposing provider payloads in exceptions."""
     headers = {**_CSAFRONT_HEADERS, "Referer": "SD", "Content-Type": "application/json"}
     try:
-        resp = await http.post(url, json=body, headers=headers)
+        resp = await read_response(http, "POST", url, json=body, headers=headers)
     except httpx.TimeoutException as err:
         raise NetworkError(f"{stage} timeout") from err
     except httpx.HTTPError as err:
@@ -285,7 +286,7 @@ async def exchange_authcode(
     }
     headers = {**_CSAFRONT_HEADERS, "Content-Type": "application/x-www-form-urlencoded"}
     try:
-        resp = await http.post(TOKEN_ENDPOINT, data=body, headers=headers)
+        resp = await read_response(http, "POST", TOKEN_ENDPOINT, data=body, headers=headers)
     except httpx.TimeoutException as err:
         raise NetworkError("exchange_authcode timeout") from err
     except httpx.HTTPError as err:
@@ -323,7 +324,7 @@ async def get_smart_home_token(
         "Authorization": f"Bearer {csafront_access}",
     }
     try:
-        resp = await http.get(CSAFRONT_SMARTHOME_TOKEN_URL, headers=headers)
+        resp = await read_response(http, "GET", CSAFRONT_SMARTHOME_TOKEN_URL, headers=headers)
     except httpx.TimeoutException as err:
         raise NetworkError("get_smart_home_token timeout") from err
     except httpx.HTTPError as err:
@@ -367,7 +368,7 @@ async def refresh_csafront(
     }
     headers = {**_CSAFRONT_HEADERS, "Content-Type": "application/x-www-form-urlencoded"}
     try:
-        resp = await http.post(TOKEN_ENDPOINT, data=body, headers=headers)
+        resp = await read_response(http, "POST", TOKEN_ENDPOINT, data=body, headers=headers)
     except httpx.TimeoutException as err:
         raise NetworkError("refresh_csafront timeout") from err
     except httpx.HTTPError as err:

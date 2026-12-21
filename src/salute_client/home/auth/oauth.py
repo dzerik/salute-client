@@ -13,6 +13,7 @@ from typing import Any
 
 import httpx
 
+from ..._http import request as read_response
 from ...exceptions import ApiError, AuthError, InvalidGrant, NetworkError
 from ..const import DEFAULT_CLIENT_ID, DEFAULT_REDIRECT_URI, TOKEN_ENDPOINT
 from .tokens import SberIdTokens
@@ -78,7 +79,7 @@ async def _post_token(
         "Accept": "application/json",
     }
     try:
-        resp = await http.post(endpoint, data=data, headers=headers)
+        resp = await read_response(http, "POST", endpoint, data=data, headers=headers)
     except httpx.ConnectError as err:
         raise NetworkError(f"Failed to reach {endpoint}: {err}") from err
     except httpx.TimeoutException as err:

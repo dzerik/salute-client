@@ -27,6 +27,7 @@ from typing import Any, Final
 
 import httpx
 
+from ..._http import request as read_response
 from ...exceptions import (
     ApiError,
     AuthError,
@@ -166,7 +167,8 @@ class HttpTransport:
         token = await self._auth.access_token()
         attempt_headers = self._build_headers(token, extra=headers)
         try:
-            resp = await self._http.request(
+            resp = await read_response(
+                self._http,
                 method,
                 url,
                 json=json,
@@ -195,7 +197,8 @@ class HttpTransport:
             token = await self._auth.access_token()
             retry_headers = self._build_headers(token, extra=headers)
             try:
-                resp = await self._http.request(
+                resp = await read_response(
+                    self._http,
                     method,
                     url,
                     json=json,
