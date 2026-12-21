@@ -1,13 +1,13 @@
 # salute-client
 
-Асинхронный клиент Салюта для Python 3.11–3.14. Версия 0.2.0 доступна локально.
+Асинхронный клиент Салюта для Python 3.11–3.14. Версия 0.3.0 доступна локально.
 Облако, локальная колонка и передача звука работают независимо. Для установки
 клиента не требуется Home Assistant.
 
 | Группа wheel | Модуль | Что доступно |
 |---|---|---|
 | `home` | `salute_client.home` | Вход, обновление токенов, REST, DTO, дерево дома, кэш, сценарии и WebSocket |
-| `sboom` | `salute_client.sboom` | Сопряжение, локальные команды, события, общий канал |
+| `sboom` | `salute_client.sboom` | Объявления StarOS, сопряжение, команды, события, общий канал, датчики и инвентарь |
 | `cast` | `salute_client.cast` | Сеанс SberCast, синхронизация времени, речь и отправка аудио |
 | `audio` | `salute_client.audio` | Загрузка и декодирование аудио через PyAV |
 
@@ -21,7 +21,7 @@
 
 ```bash
 uv build
-python -m pip install 'dist/salute_client-0.2.0-py3-none-any.whl[home,sboom]'
+python -m pip install 'dist/salute_client-0.3.0-py3-none-any.whl[home,sboom]'
 python examples/list_devices.py --demo
 python examples/ws_listen.py --demo
 ```
@@ -69,6 +69,41 @@ SBoom остаётся единственным читателем физиче�
 канала освобождает его без разрыва родительского соединения. После отправки
 команды с неопределённым результатом не повторяйте её на другом канале.
 
+### Обнаружение и дополнительные датчики
+
+Приложение получает объявления `_staros._tcp.local.` через свой провайдер mDNS
+и передаёт поля сервисной записи в `parse_discovery`. Функция работает без сети.
+Она сохраняет код модели и серийный номер, использует объявленный порт или
+20000 при его отсутствии. Для устройства без имени можно передать функцию
+`product_name=` из каталога моделей. Неизвестный тип сохраняется как есть.
+
+```python
+from salute_client.sboom import SpeakerHardware, parse_discovery
+
+async def read_speaker(host: str, port: int, props: dict[bytes, bytes]):
+    device = parse_discovery(host, port, props)
+    if device is None:
+        return
+    hardware = SpeakerHardware(device.host)
+    available = await hardware.async_probe()
+    if available.iio.has_illuminance:
+        print(hardware.iio_reading.illuminance_lux)
+    if available.iio.has_thermal:
+        print(hardware.iio_reading.soc_temp_c)
+    if available.zigbee:
+        print(len(hardware.zigbee_devices))
+    if available.matter:
+        print(len(hardware.matter_devices))
+```
+
+Вызывайте `async_probe()` для выбранной колонки. Запросы к libiio на TCP 30431
+и хабу на TCP 4242 выполняются только для чтения. Поддержка каждой функции
+определяется по ответу устройства. Для последующих опросов используйте
+`await hardware.async_refresh()`, а для чтения только датчиков —
+`await hardware.async_refresh(include_inventory=False)`. При сбое чтения
+инвентаря остаётся последний полученный список. Подтверждённый пустой ответ
+очищает его. SDK не запускает таймер или сетевой поиск.
+
 ## Разработка
 
 ```bash
@@ -78,7 +113,7 @@ uv run --locked --all-extras ruff check src tests scripts examples
 uv run --locked --all-extras ruff format --check src tests scripts examples
 uv run --locked --all-extras mypy
 uv build
-python scripts/check_wheel.py dist/salute_client-0.2.0-py3-none-any.whl
+python scripts/check_wheel.py dist/salute_client-0.3.0-py3-none-any.whl
 ```
 
 Последняя команда создаёт 20 чистых окружений, проверяет базовый импорт,
@@ -93,9 +128,13 @@ python scripts/check_wheel.py dist/salute_client-0.2.0-py3-none-any.whl
 выбранных модулей. Для проверки запустите следующие команды из корня SDK.
 
 ```bash
-wheel=dist/salute_client-0.2.0-py3-none-any.whl
-python scripts/sync_integrations.py "$wheel" --home ../ha-sberhome --sboom ../sboom_ha --check
+wheel=dist/salute_client-0.3.0-py3-none-any.whl
+python scripts/sync_integrations.py "$wheel" --sboom ../sboom_ha --check
 ```
+
+При независимом обновлении указывайте wheel из файла `_salute_client/GENERATED.md`
+проверяемой интеграции. Для SberHome передайте `--home ../ha-sberhome`. Группа
+SberHome по составу и содержимому модулей совпадает в 0.2.0 и 0.3.0.
 
 Для обновления уберите `--check`. Лишние файлы скрипт показывает и оставляет
 для ручной проверки. Для обновления одного проекта передайте только его путь.
