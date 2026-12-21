@@ -5,8 +5,7 @@ Sber ID) — подпись НЕ верифицируется. Это станд
 клиента, который получил токен по TLS напрямую от issuer: подпись
 защищает от tampering в полёте, что TLS уже обеспечивает.
 
-Pure function без сторонних зависимостей (PyJWT/python-jose не нужны —
-CLAUDE.md запрещает добавлять deps в aiosber без reason).
+Функция использует только стандартную библиотеку Python.
 """
 
 from __future__ import annotations

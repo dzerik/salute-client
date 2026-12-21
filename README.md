@@ -1,6 +1,6 @@
 # salute-client
 
-Асинхронный клиент Салюта для Python 3.11–3.14. Версия 0.4.0 доступна локально.
+Асинхронный клиент Салюта для Python 3.11–3.14. Версия 0.4.1 доступна локально.
 Облако, локальная колонка и передача звука работают независимо. Для установки
 клиента не требуется Home Assistant.
 
@@ -21,7 +21,7 @@
 
 ```bash
 uv build
-python -m pip install 'dist/salute_client-0.4.0-py3-none-any.whl[home,sboom]'
+python -m pip install 'dist/salute_client-0.4.1-py3-none-any.whl[home,sboom]'
 python examples/list_devices.py --demo
 python examples/ws_listen.py --demo
 ```
@@ -106,7 +106,7 @@ async def read_speaker(host: str, port: int, props: dict[bytes, bytes]):
 
 ## Температура климатических устройств
 
-С версии 0.4.0 свойство `target_temperature` читает `hvac_temp_set_float` из
+С версии 0.4.1 свойство `target_temperature` читает `hvac_temp_set_float` из
 `reported_state` без потери точности. Если дробного ключа нет или устройство заявило только
 целочисленный вариант, сохраняется прежнее чтение
 целого `hvac_temp_set`. В `float_values.range.step` возвращается шаг из ответа
@@ -122,7 +122,7 @@ uv run --locked --all-extras ruff check src tests scripts examples
 uv run --locked --all-extras ruff format --check src tests scripts examples
 uv run --locked --all-extras mypy
 uv build
-python scripts/check_wheel.py dist/salute_client-0.4.0-py3-none-any.whl
+python scripts/check_wheel.py dist/salute_client-0.4.1-py3-none-any.whl
 ```
 
 Последняя команда создаёт 20 чистых окружений, проверяет базовый импорт,
@@ -137,7 +137,7 @@ python scripts/check_wheel.py dist/salute_client-0.4.0-py3-none-any.whl
 выбранных модулей. Для проверки запустите следующие команды из корня SDK.
 
 ```bash
-wheel=dist/salute_client-0.4.0-py3-none-any.whl
+wheel=dist/salute_client-0.4.1-py3-none-any.whl
 python scripts/sync_integrations.py "$wheel" --home ../ha-sberhome --check
 ```
 

@@ -5,7 +5,7 @@
 Endpoint'ы, body-shape, anti-bot `rsa_data`, persistent `X-Device-ID`,
 refresh-rotation — переиспользованы оттуда без изменений по существу;
 здесь они портированы на Python/asyncio и интегрированы в общий
-`aiosber`-стек (auth manager, token store, transport).
+`salute_client.home`-стек (auth manager, token store, transport).
 
 Альтернативный путь авторизации, минующий Sber ID OAuth (`id.sber.ru`):
 

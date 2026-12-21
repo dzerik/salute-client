@@ -1,4 +1,4 @@
-"""Транспортный слой aiosber: HTTP, WebSocket, SSL.
+"""Транспортный слой salute_client.home: HTTP, WebSocket, SSL.
 
 - `ssl.SslContextProvider` — async-friendly SSL context с Russian Trusted Root CA.
 - `http.HttpTransport` — httpx-обёртка с retry, headers, error mapping.

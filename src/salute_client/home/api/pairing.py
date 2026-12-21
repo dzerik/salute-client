@@ -11,7 +11,7 @@ Endpoints (gateway/v1):
 - `POST /devices/matter/connect/device` — connect device flow.
 
 Эти endpoints мало интересны для HA-интеграции (Matter имеет свой controller
-в HA), но включены для полноты `aiosber` как standalone-пакета — для CLI-утилит,
+в HA), но включены для полноты `salute_client.home` как standalone-пакета — для CLI-утилит,
 скриптов автоматизации pairing.
 """
 

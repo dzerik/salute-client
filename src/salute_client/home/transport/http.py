@@ -1,6 +1,6 @@
 """HttpTransport — обёртка httpx с auth, headers, retry, error mapping.
 
-Это **единственное место** в aiosber, через которое идут все REST-запросы к
+Это **единственное место** в salute_client.home, через которое идут все REST-запросы к
 gateway. Никакой бизнес-логики, только транспорт + auth.
 
 Ответственности:
