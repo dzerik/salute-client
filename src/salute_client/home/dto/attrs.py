@@ -104,6 +104,7 @@ class AttrKey:
 
     # ---- HVAC ----
     HVAC_TEMP_SET: Final = "hvac_temp_set"
+    HVAC_TEMP_SET_FLOAT: Final = "hvac_temp_set_float"
     HVAC_HUMIDITY: Final = "hvac_humidity"
     HVAC_WORK_MODE: Final = "hvac_work_mode"
     HVAC_AIR_FLOW_POWER: Final = "hvac_air_flow_power"

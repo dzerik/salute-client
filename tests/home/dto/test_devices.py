@@ -939,3 +939,36 @@ def test_scenario_button_battery_typo_fallback_and_indicator_colours():
     t = ScenarioButtonDevice(_dto("scenario_button", reported=[colour]))
     assert t.color_indicator_off.brightness == 40
     assert ScenarioButtonDevice(_dto("scenario_button")).color_indicator_off is None
+
+
+def test_ac_float_setpoint_preserves_precision_and_declared_step():
+    key = "hvac_temp_set_float"
+    dto = _dto(
+        "hvac_ac",
+        reported=[
+            {"key": "hvac_temp_set", "type": "INTEGER", "integer_value": 20},
+            {"key": key, "type": "FLOAT", "integer_value": 0, "float_value": 21.75},
+        ],
+        attributes=[
+            {
+                "key": key,
+                "type": "FLOAT",
+                "float_values": {"range": {"min": 16, "max": 32, "step": 0.25}},
+            }
+        ],
+    )
+    assert AirConditionerDevice(dto).target_temperature == 21.75
+    assert dto.attributes[0].float_values.range.step == 0.25
+    assert DeviceDto.from_dict(dto.to_dict()) == dto
+
+
+def test_ac_integer_declaration_takes_precedence_over_stale_float_state():
+    dto = _dto(
+        "hvac_ac",
+        reported=[
+            {"key": "hvac_temp_set", "type": "INTEGER", "integer_value": 20},
+            {"key": "hvac_temp_set_float", "type": "FLOAT", "float_value": 23.75},
+        ],
+        attributes=[{"key": "hvac_temp_set", "type": "INTEGER"}],
+    )
+    assert AirConditionerDevice(dto).target_temperature == 20

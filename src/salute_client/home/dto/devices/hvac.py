@@ -3,6 +3,7 @@
 
 from __future__ import annotations
 
+from ..attrs import AttrKey
 from ..values import ScheduleValue
 from ._base import TypedDevice
 
@@ -15,8 +16,13 @@ class _HvacBaseDevice(TypedDevice):
         return self._reported_bool("on_off")
 
     @property
-    def target_temperature(self) -> int | None:
-        return self._reported_int("hvac_temp_set")
+    def target_temperature(self) -> int | float | None:
+        declared = {feature.key for feature in self._dto.attributes or ()}
+        if AttrKey.HVAC_TEMP_SET_FLOAT in declared or AttrKey.HVAC_TEMP_SET not in declared:
+            target = self._reported_float(AttrKey.HVAC_TEMP_SET_FLOAT)
+            if target is not None:
+                return target
+        return self._reported_int(AttrKey.HVAC_TEMP_SET)
 
     @property
     def current_temperature(self) -> float | None:

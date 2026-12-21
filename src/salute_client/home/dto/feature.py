@@ -40,10 +40,11 @@ class IntRange:
 
 @dataclass(slots=True, frozen=True)
 class FloatRange:
-    """Float range constraint: min/max."""
+    """Floating-point bounds and optional device-provided increment."""
 
     min: float = 0.0
     max: float = 0.0
+    step: float | None = None
 
     @classmethod
     def from_dict(cls, data: dict[str, Any] | None) -> Self | None:
