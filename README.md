@@ -1,6 +1,6 @@
 # salute-client
 
-Асинхронный клиент Салюта для Python 3.11–3.14. Версия 0.4.1 доступна локально.
+Асинхронный клиент Салюта для Python 3.11–3.14. Версия 0.4.2 доступна локально.
 Облако, локальная колонка и передача звука работают независимо. Для установки
 клиента не требуется Home Assistant.
 
@@ -21,7 +21,7 @@
 
 ```bash
 uv build
-python -m pip install 'dist/salute_client-0.4.1-py3-none-any.whl[home,sboom]'
+python -m pip install 'dist/salute_client-0.4.2-py3-none-any.whl[home,sboom]'
 python examples/list_devices.py --demo
 python examples/ws_listen.py --demo
 ```
@@ -122,7 +122,7 @@ uv run --locked --all-extras ruff check src tests scripts examples
 uv run --locked --all-extras ruff format --check src tests scripts examples
 uv run --locked --all-extras mypy
 uv build
-python scripts/check_wheel.py dist/salute_client-0.4.1-py3-none-any.whl
+python scripts/check_wheel.py dist/salute_client-0.4.2-py3-none-any.whl
 ```
 
 Последняя команда создаёт 20 чистых окружений, проверяет базовый импорт,
@@ -137,6 +137,7 @@ python scripts/check_wheel.py dist/salute_client-0.4.1-py3-none-any.whl
 выбранных модулей. Для проверки запустите следующие команды из корня SDK.
 
 ```bash
+# Версия из _salute_client/GENERATED.md в SberHome 7.1.0b17
 wheel=dist/salute_client-0.4.1-py3-none-any.whl
 python scripts/sync_integrations.py "$wheel" --home ../ha-sberhome --check
 ```
@@ -150,9 +151,12 @@ python scripts/sync_integrations.py "$wheel" --home ../ha-sberhome --check
 Проверка обновления и отката использует Python с зависимостями обеих интеграций,
 включая HA и `zvuk-client`. Нужны локальные исходные репозитории и сохранённые
 коммиты до переноса. Тест использует временные каталоги и имитирует соединения.
+С версии 0.4.2 проверка находит модуль голосового транспорта как в корне
+SberHome, так и в пакете `audio/`. Для этого изменения обновлять клиент
+в установленных интеграциях не требуется.
 
 ```bash
-python scripts/check_integrations.py --wheel "$wheel" \
+python scripts/check_integrations.py --wheel dist/salute_client-0.4.2-py3-none-any.whl \
   --home ../ha-sberhome --sboom ../sboom_ha \
   --previous-home 7498539 --previous-sboom f7f2eb4
 ```

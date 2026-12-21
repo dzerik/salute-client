@@ -4,13 +4,19 @@ import asyncio
 import json
 import sys
 from importlib import import_module
+from importlib.util import find_spec
 from types import SimpleNamespace
 from unittest.mock import AsyncMock, MagicMock, patch
 
 import httpx
-from custom_components.sberhome.voice_coexistence import async_speech_transport
 from custom_components.sboom_ha.coordinator import SboomCoordinator
 from homeassistant.config_entries import ConfigEntryState
+
+# The audio package was introduced separately from the SDK extraction.
+if find_spec("custom_components.sberhome.voice_coexistence") is None:
+    from custom_components.sberhome.audio.voice_coexistence import async_speech_transport
+else:
+    from custom_components.sberhome.voice_coexistence import async_speech_transport
 
 OLD_HOME, OLD_SBOOM, USE_WHEEL = (flag == "1" for flag in sys.argv[1:])
 home = import_module(

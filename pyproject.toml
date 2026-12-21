@@ -1,6 +1,6 @@
 [project]
 name = "salute-client"
-version = "0.4.1"
+version = "0.4.2"
 description = "Клиент Салюта для облака SberHome, локального управления SBoom и передачи звука SberCast"
 readme = "README.md"
 requires-python = ">=3.11"
