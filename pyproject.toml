@@ -1,6 +1,6 @@
 [project]
 name = "salute-client"
-version = "0.4.7"
+version = "0.5.0"
 description = "Async Python client for Sber Smart Home, SBoom speakers and SberCast audio"
 readme = "README.md"
 requires-python = ">=3.11"

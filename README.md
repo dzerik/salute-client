@@ -56,6 +56,12 @@ async def read_state(host: str, client_id: str, token: str):
 
 The [device list](https://github.com/dzerik/salute-client/blob/main/examples/list_devices.py) and [event listener](https://github.com/dzerik/salute-client/blob/main/examples/ws_listen.py) examples also run offline with `--demo`.
 
+## Resolve a speaker for local audio
+
+Use one `salute_client.sboom.StarOSResolver` per account. Call `await resolver.resolve(serial, product, active=live, configured=saved, probe=probe, discover=discover)` with optional `StarOSDevice` records for the connected and saved endpoints. The asynchronous `probe(host)` checks the speaker certificate without sending media and returns a boolean. The asynchronous `discover()` returns a parsed StarOS record or `None`.
+
+The resolver tries the live endpoint first, then the last verified and configured addresses, then discovery. It returns an IPv4 string or `None` and raises `StarOSIdentityError` on a conflicting discovery record. Authenticate the selected connection before sending data. Call `resolver.remember(serial, product, host)` after successful authentication. The cache is in memory only.
+
 ## License
 
 [MIT](https://github.com/dzerik/salute-client/blob/main/LICENSE) · [Third-party notices](https://github.com/dzerik/salute-client/blob/main/LEGAL.md)
