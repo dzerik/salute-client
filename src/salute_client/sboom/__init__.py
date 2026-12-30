@@ -5,7 +5,13 @@ from ._models import BluetoothDevice, DeviceState, QueueTrack, SpeakerState, Tra
 from ._parsers import merge_stereo_device_state, state_has_stereo_update, track_from_state
 from .api import PairTimeout, SberSpeakerClient, validate_before_send
 from .capabilities import SpeakerCapabilities, SpeakerHardware
-from .discovery import STAROS_SERVICE_TYPE, StarOSDevice, parse_discovery
+from .discovery import (
+    STAROS_SERVICE_TYPE,
+    StarOSDevice,
+    StarOSIdentityError,
+    StarOSResolver,
+    parse_discovery,
+)
 from .hub import HubClient, MatterDevice, ZigbeeDevice
 from .iio import IioCapability, IioClient, IioReading
 from .raw_channel import RawChannel
@@ -27,6 +33,8 @@ __all__ = [
     "SpeakerHardware",
     "SpeakerState",
     "StarOSDevice",
+    "StarOSIdentityError",
+    "StarOSResolver",
     "TrackInfo",
     "ZigbeeDevice",
     "merge_stereo_device_state",

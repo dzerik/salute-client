@@ -4,7 +4,6 @@ from __future__ import annotations
 
 import asyncio
 import errno
-import ipaddress
 import secrets
 import struct
 import time
@@ -14,24 +13,11 @@ from contextlib import suppress
 from dataclasses import dataclass, field
 from typing import Protocol
 
+from .._network import validate_host as validate_host
 from .errors import CastClockError, CastProtocolError
 
 _HEADER = struct.Struct("<BH")
 _STAMP = struct.Struct("<BHQ")
-
-
-def validate_host(host: str) -> str:
-    """Only a discovered individual LAN IPv4 is a valid audio peer."""
-    address = ipaddress.IPv4Address(host)
-    if (
-        address.is_multicast
-        or address.is_unspecified
-        or address.is_reserved
-        or address.is_loopback
-        or address.is_link_local
-    ):
-        raise ValueError("An individual LAN IPv4 address is required")
-    return str(address)
 
 
 @dataclass(frozen=True)
